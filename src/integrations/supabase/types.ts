@@ -24,6 +24,7 @@ export type Database = {
           title: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detail?: string
@@ -52,6 +53,7 @@ export type Database = {
           sender_id: string
           thread_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -87,6 +89,7 @@ export type Database = {
           product_title: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           buyer_name?: string
@@ -116,18 +119,19 @@ export type Database = {
           created_at: string
           id: string
           message: string
-          photos: Json
+          photos: NonNullable<Json>
           target_id: string
           target_type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           author_photo?: string
           created_at?: string
           id?: string
           message: string
-          photos?: Json
+          photos?: NonNullable<Json>
           target_id: string
           target_type: string
           user_id: string
@@ -138,7 +142,7 @@ export type Database = {
           created_at?: string
           id?: string
           message?: string
-          photos?: Json
+          photos?: NonNullable<Json>
           target_id?: string
           target_type?: string
           user_id?: string
@@ -163,6 +167,7 @@ export type Database = {
           reason: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -190,17 +195,18 @@ export type Database = {
           deleted: boolean
           id: string
           kind: string
-          record: Json
+          record: NonNullable<Json>
           updated_at: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_removed?: boolean
           created_at?: string
           deleted?: boolean
           id: string
           kind: string
-          record: Json
+          record: NonNullable<Json>
           updated_at?: string
           vendor_id: string
         }
@@ -210,7 +216,7 @@ export type Database = {
           deleted?: boolean
           id?: string
           kind?: string
-          record?: Json
+          record?: NonNullable<Json>
           updated_at?: string
           vendor_id?: string
         }
@@ -222,6 +228,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           notification_id: string
           read_at?: string
@@ -248,6 +255,7 @@ export type Database = {
           image: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           image?: string
@@ -270,6 +278,7 @@ export type Database = {
           phone: string
           photo: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           city?: string
@@ -294,19 +303,20 @@ export type Database = {
         Row: {
           id: string
           order_id: string
-          record: Json
+          record: NonNullable<Json>
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
-          record: Json
+          record: NonNullable<Json>
           vendor_id: string
         }
         Update: {
           id?: string
           order_id?: string
-          record?: Json
+          record?: NonNullable<Json>
           vendor_id?: string
         }
         Relationships: [
@@ -323,17 +333,18 @@ export type Database = {
         Row: {
           buyer_id: string
           id: string
-          record: Json
+          record: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           id: string
-          record: Json
+          record: NonNullable<Json>
         }
         Update: {
           buyer_id?: string
           id?: string
-          record?: Json
+          record?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -351,6 +362,7 @@ export type Database = {
           task: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           task: string
@@ -377,6 +389,7 @@ export type Database = {
           user_id: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           stars: number
           user_id: string
@@ -404,6 +417,7 @@ export type Database = {
           user_id: string
           vendor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -428,6 +442,7 @@ export type Database = {
           user_id: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -460,21 +475,22 @@ export type Database = {
         Row: {
           buyer_id: string
           id: string
-          record: Json
+          record: NonNullable<Json>
           status: string
           submitted_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           id: string
-          record: Json
+          record: NonNullable<Json>
           status?: string
           submitted_at?: string
         }
         Update: {
           buyer_id?: string
           id?: string
-          record?: Json
+          record?: NonNullable<Json>
           status?: string
           submitted_at?: string
         }
@@ -497,6 +513,7 @@ export type Database = {
           updated_by: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           reason?: string
           status?: string
@@ -521,6 +538,7 @@ export type Database = {
           vendor_id: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           updated_at?: string
           vendor_id: string
@@ -538,7 +556,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      account_activity_allowed: { Args: never; Returns: boolean }
+      account_activity_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       can_access_chat: { Args: { _id: string }; Returns: boolean }
       can_read_shared_order: { Args: { _id: string }; Returns: boolean }
       chat_text_blocked: { Args: { _t: string }; Returns: boolean }
@@ -575,7 +596,7 @@ export type Database = {
         }[]
       }
       public_store_ratings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           average_rating: number
           rating_count: number
@@ -608,7 +629,7 @@ export type Database = {
         Returns: undefined
       }
       vendor_trading_statuses: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           status: string
           vendor_id: string
