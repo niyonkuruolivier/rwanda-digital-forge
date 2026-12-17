@@ -52,9 +52,9 @@ const KEY = "murandasi-market-v5";
 
 function useStoreValue() {
   const auth = useAuth();
-  const verification = useQuery({ queryKey: ["vendor-verification"], queryFn: async () => { const result = await supabase.from("vendor_verification").select("vendor_id,verified"); if (result.error) throw result.error; return result.data; }, refetchInterval: 15000, refetchOnWindowFocus: true });
+  const verification = useQuery({ queryKey: ["vendor-verification"], queryFn: async () => { const result = await supabase.from("vendor_verification").select("vendor_id,verified"); if (result.error) throw result.error; return result.data; }, refetchInterval: 300_000 });
   const saveVerification = useServerFn(setVendorVerification);
-  const ratings = useQuery({ queryKey: ["store-ratings"], queryFn: async () => { const result = await supabase.rpc("public_store_ratings"); if (result.error) throw result.error; return result.data; }, refetchInterval: 30000, refetchOnWindowFocus: true });
+  const ratings = useQuery({ queryKey: ["store-ratings"], queryFn: async () => { const result = await supabase.rpc("public_store_ratings"); if (result.error) throw result.error; return result.data; }, refetchInterval: 300_000 });
   const [s, setS] = useState<State>(initial);
   const [ready, setReady] = useState(false);
   const [categories, setCategories] = useState<string[]>(CATEGORIES);
@@ -65,7 +65,7 @@ function useStoreValue() {
   const fetchOrders = useServerFn(listSharedOrders);
   const updateDelivery = useServerFn(saveDelivery);
   const reviewPurchase = useServerFn(reviewSharedItem);
-  const sharedOrders = useQuery({ queryKey: ["shared-orders", auth.user?.id], queryFn: () => fetchOrders(), enabled: !!auth.user, refetchInterval: 15000, refetchOnWindowFocus: true });
+  const sharedOrders = useQuery({ queryKey: ["shared-orders", auth.user?.id], queryFn: () => fetchOrders(), enabled: !!auth.user, refetchInterval: 300_000 });
   useEffect(() => {
     if (!auth.user) return;
     const channel = supabase.channel(`orders-${auth.user.id}-${crypto.randomUUID()}`).on("postgres_changes", { event: "*", schema: "public", table: "shared_order_items" }, () => { void sharedOrders.refetch(); }).on("postgres_changes", { event: "*", schema: "public", table: "shared_orders" }, () => { void sharedOrders.refetch(); }).subscribe();
@@ -82,9 +82,8 @@ function useStoreValue() {
     };
     void load();
     const channel = supabase.channel(`categories-${crypto.randomUUID()}`).on("postgres_changes", { event: "*", schema: "public", table: "product_categories" }, () => { void load(); }).subscribe();
-    window.addEventListener("focus", load);
-    const timer = window.setInterval(() => { void load(); }, 15000);
-    return () => { active = false; clearInterval(timer); window.removeEventListener("focus", load); void supabase.removeChannel(channel); };
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(); }, 300_000);
+    return () => { active = false; clearInterval(timer); void supabase.removeChannel(channel); };
   }, []);
   useEffect(() => {
     try {
@@ -111,9 +110,8 @@ function useStoreValue() {
     };
     void load();
     const channel = supabase.channel(`catalog-${crypto.randomUUID()}`).on("postgres_changes", { event: "*", schema: "public", table: "marketplace_content" }, () => { void load(); }).subscribe();
-    const timer = window.setInterval(() => { void load(); }, 15000);
-    window.addEventListener("focus", load);
-    return () => { active = false; clearInterval(timer); window.removeEventListener("focus", load); void supabase.removeChannel(channel); };
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(); }, 300_000);
+    return () => { active = false; clearInterval(timer); void supabase.removeChannel(channel); };
   }, []);
   useEffect(() => {
     setCartOpen(false);
@@ -132,7 +130,13 @@ function useStoreValue() {
     const channel = supabase.channel(`vendor-applications-${auth.user.id}-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "vendor_applications" }, () => { loadApplications(); void auth.refresh(); })
       .subscribe();
-    const onFocus = () => { loadApplications(); };
+    let lastFocusRefresh = Date.now();
+    const onFocus = () => {
+      const now = Date.now();
+      if (now - lastFocusRefresh < 300_000) return;
+      lastFocusRefresh = now;
+      loadApplications();
+    };
     window.addEventListener("focus", onFocus);
     return () => { active = false; void supabase.removeChannel(channel); window.removeEventListener("focus", onFocus); };
   }, [auth.user?.id, auth.profile, auth.role, auth.vendorId]);
@@ -159,10 +163,8 @@ function useStoreValue() {
     };
     void load();
     const channel = supabase.channel(`moderation-${auth.user?.id ?? "guest"}-${crypto.randomUUID()}`).on("postgres_changes", { event: "*", schema: "public", table: "vendor_moderation" }, () => { void load(); }).subscribe();
-    const timer = setInterval(() => { void load(); }, 30000);
-    const onFocus = () => { void load(); };
-    window.addEventListener("focus", onFocus);
-    return () => { active = false; clearInterval(timer); window.removeEventListener("focus", onFocus); void supabase.removeChannel(channel); };
+    const timer = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 300_000);
+    return () => { active = false; clearInterval(timer); void supabase.removeChannel(channel); };
   }, [auth.user?.id, auth.role]);
 
   return useMemo(() => {

@@ -39,7 +39,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .on("postgres_changes", { event: "*", schema: "public", table: "user_roles", filter: `user_id=eq.${state.user.id}` }, () => { void refresh(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "staff_permissions", filter: `user_id=eq.${state.user.id}` }, () => { void refresh(); })
       .subscribe();
-    const onFocus = () => { void refresh(); };
+    let lastFocusRefresh = Date.now();
+    const onFocus = () => {
+      const now = Date.now();
+      if (now - lastFocusRefresh < 300_000) return;
+      lastFocusRefresh = now;
+      void refresh();
+    };
     window.addEventListener("focus", onFocus);
     return () => { void supabase.removeChannel(channel); window.removeEventListener("focus", onFocus); };
   }, [state.user?.id, refresh]);

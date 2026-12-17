@@ -1,4 +1,5 @@
 # Store ratings
+- Live Cloud subscriptions own immediate refreshes; queries use short cache freshness and five-minute visible-only fallbacks instead of duplicate 15–30 second polling or focus refresh storms.
 - Vendor badges come only from separate public-read, administrator-write verification rows, never seller-editable catalog fields; this prevents self-verification while leaving trading permissions unchanged.
 - Home-screen installation uses a manifest and official logo icons only, with no service worker, offline cache, or in-app install UI; visitors install through the browser's own address-bar/menu option.
 - New checkout orders and delivery updates use private participant-scoped Cloud order/item rows; server-derived catalog snapshots and transactional RPCs prevent buyer price edits and seller access to other sellers’ items. Payments and withdrawals remain demonstrations; legacy browser orders are not imported.

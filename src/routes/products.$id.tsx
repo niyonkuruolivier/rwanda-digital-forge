@@ -83,7 +83,7 @@ function ProductPage() {
               {p.stock > 0 ? `In stock · ${p.stock} pieces` : "Out of stock"}
             </p>
             {v && <Link to="/vendors/$id" params={{ id: v.id }} className="mt-4 flex items-center gap-3 rounded-xl border bg-card p-3 shadow-sm hover:shadow-md">
-              <img src={v.logo} alt="" className="h-10 w-10 rounded-full object-cover" />
+              {v.logo ? <img src={v.logo} alt="" className="h-10 w-10 rounded-full object-cover" /> : <Store className="size-10 rounded-full bg-muted p-2 text-muted-foreground" />}
               <div className="flex-1"><p className="text-xs text-muted-foreground">Sold by</p><p className="font-semibold text-heading">{v.name}</p></div>
               <Store className="h-4 w-4 text-primary" />
             </Link>}

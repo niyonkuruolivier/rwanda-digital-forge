@@ -8,7 +8,7 @@ export function SellerChatsCard({ vendorId }: { vendorId: string | null | undefi
   const q = useQuery({
     enabled: !!vendorId,
     queryKey: ["seller-chats", vendorId],
-    refetchInterval: 15000,
+    refetchInterval: 300_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("chat_threads").select("id,buyer_name,product_title,last_at").eq("vendor_id", vendorId!).order("last_at", { ascending: false }).limit(3);
       if (error) throw error;

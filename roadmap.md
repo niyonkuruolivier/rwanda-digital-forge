@@ -1,4 +1,5 @@
 # Launch audit
+- [x] Reduce exported-hosting request floods by replacing duplicate 15–30 second polling with live updates and five-minute visible-only fallbacks; forty-second browser measurement found no repeated watched requests, shopping passed without runtime errors, and missing shop images no longer trigger page downloads.
 - [x] Automatically publish a product-linked status on new product creation; temporary seller posting/editing and separate visitor status-to-product navigation pass, with exactly one status retained. Existing expiry tests pass; ranking and moderation unchanged.
 - [x] Restore Explore stores immediately below categories; newest database-created shop leads, remaining shops rank by completed sales, recent sales and rating ties. Seventeen ranking/catalog tests pass; public phone/laptop checks confirm section placement and newest shop first without overflow.
 - [x] Put latest seller products above other homepage product sections while preserving completed-sales ranking; six ordering tests pass, and a temporary seller publication appears first for a separate visitor after reload on phone/laptop without overflow.

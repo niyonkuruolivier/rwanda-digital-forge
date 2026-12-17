@@ -10,7 +10,7 @@ export function useActivityNotifications() {
   const query = useQuery({
     queryKey: key,
     enabled: Boolean(user),
-    refetchInterval: 30000,
+    refetchInterval: 300_000,
     queryFn: async () => {
       const [alerts, reads] = await Promise.all([
         supabase.from("activity_notifications").select("id,title,detail,href,kind,created_at").order("created_at", { ascending: false }).order("id").limit(100),

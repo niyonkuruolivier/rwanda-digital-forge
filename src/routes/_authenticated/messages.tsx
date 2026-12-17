@@ -23,10 +23,15 @@ function Messages() {
   const auth = useAuth();
   const { vendor, product } = useStore();
   const qc = useQueryClient();
-  const threads = useQuery({ queryKey: ["chat-threads", auth.user?.id], queryFn: async () => { const { data, error } = await supabase.from("chat_threads").select("*").order("last_at", { ascending: false }); if (error) throw error; return data; }, refetchInterval: 15000 });
+  const threads = useQuery({ queryKey: ["chat-threads", auth.user?.id], queryFn: async () => { const { data, error } = await supabase.from("chat_threads").select("*").order("last_at", { ascending: false }); if (error) throw error; return data; }, refetchInterval: 300_000 });
   const active = threads.data?.find((x) => x.id === t) ?? (t ? undefined : threads.data?.[0]);
   const chatStyle = useChatViewport(!!t && !!active);
   const msgs = useQuery({ enabled: !!active, queryKey: ["chat-messages", active?.id], queryFn: async () => { const { data, error } = await supabase.from("chat_messages").select("*").eq("thread_id", active!.id).order("created_at"); if (error) throw error; return data; } });
+  useEffect(() => {
+    if (!auth.user) return;
+    const ch = supabase.channel(`chat-list-${auth.user.id}-${crypto.randomUUID()}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, () => { void qc.invalidateQueries({ queryKey: ["chat-threads", auth.user!.id] }); }).subscribe();
+    return () => { void supabase.removeChannel(ch); };
+  }, [auth.user?.id, qc]);
   useEffect(() => {
     if (!active) return;
     const ch = supabase.channel(`chat-${active.id}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter: `thread_id=eq.${active.id}` }, () => { void qc.invalidateQueries({ queryKey: ["chat-messages", active.id] }); }).subscribe();
